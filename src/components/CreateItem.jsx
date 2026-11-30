@@ -1,15 +1,42 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Input from './Input'
+import { useState } from 'react'
+import { useItemStore } from '../store/useItemStore'
+import { api } from '../api/api'
 
 const CreateItem = () => {
+    const [error, setError] = useState(null)
+    const navigate = useNavigate()
+    const getItems = useItemStore(state => state.getItems)
+
+    const handleSubmit = async (e) => {
+        e.preventDefault()
+        setError("")
+
+        const item = {
+                    title: e.target.title.value,
+                    description: e.target.description.value,
+                    price: e.target.price.value
+                }
+        if (!imageUrl === null) item.imageUrl = e.target.imageUrl.value
+        
+        try {
+            await api.sendItem(item)
+            await getItems()
+        } catch (error) {
+            getErrorMessage(error)
+        }
+    }
+
+
     return (
         <div className="container">
             <div className="page-header">
                 <h1>Создать новый товар</h1>
             </div>
-
+            {error && <div className="alert alert-error active">{error}</div>}
             <div className="form-container">
-                <form id="create-item-form">
+                <form id="create-item-form" onSubmit={handleSubmit}>
                     <div className="form-group">
                         <label className="form-label">
                             Название товара <span className="required">*</span>
@@ -84,7 +111,7 @@ const CreateItem = () => {
                     </div>
 
                     <div className="form-actions">
-                        <Link href="/" className="btn-cancel">
+                        <Link to="/" className="btn-cancel">
                             Отмена
                         </Link>
                         <button type="submit" className="btn-submit">

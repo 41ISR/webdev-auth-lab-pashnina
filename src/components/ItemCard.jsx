@@ -1,5 +1,6 @@
-const ItemCard = ({ imageUrl }) => {
+const ItemCard = ({ imageUrl, id }) => {
     return (
+        <Link to={`/item/${id}`}>
         <div className="item-card">
             <img src={imageUrl} className="item-image" />
             <div className="item-content">
@@ -20,7 +21,9 @@ const ItemCard = ({ imageUrl }) => {
                 </div>
             </div>
         </div>
+        </Link>
     )
+    
 }
 
 export default ItemCard

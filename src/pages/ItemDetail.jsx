@@ -3,6 +3,35 @@ import Input from '../components/Input'
 import Button from '../components/Button'
 
 const ItemDetail = () => {
+const { id } = useParams()
+const [item, setItem] = useState(null)
+const [isLoading, setIsLoading] = useState(true)
+const [error, setError] = useState(null)
+
+useEffect(() => {
+    api.getItem(id)
+        .then((data) => setItem(data))
+        .catch((err) => setError(getErrorMessage(err)))
+        .finally(() => setIsLoading(false))
+}, [id])
+
+if (isLoading) return <div className="container">Загрузка...</div>
+
+const handleBid = async (e) => {
+    e.preventDefault()
+    setError('')
+
+    const form = e.target
+    const amount = ???(form.bidInput.value)
+
+    try {
+        await api.getItem({ id, amount })
+        form.reset()
+        await ???()
+    } catch (err) {
+        setError(???(err))
+    }
+}
 
     return (
         <div className="container">
