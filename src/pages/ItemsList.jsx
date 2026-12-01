@@ -5,8 +5,8 @@ import { api } from "../api/api"
 import { useState } from 'react'
 
 const ItemsList = () => {
-    const [items, getItems] = useItemStore()
-    const stats = useState(null)
+    const {items, getItems} = useItemStore()
+    const [stats, getStats] = useState(null)
 
     useEffect(()=> {
         getItems()
@@ -19,7 +19,7 @@ const ItemsList = () => {
         }
         }
         load()
-    })
+    },[])
 
     return (
         <div className="container">

@@ -3,6 +3,7 @@ import Button from '../components/Button'
 import Input from '../components/Input'
 import { Link, useNavigate } from 'react-router-dom'
 import { useUserStore } from "../store/useUserStore"
+import { api } from '../api/api'
 
 const Register = () => {
     const [error, setError] = useState("")
@@ -20,9 +21,9 @@ const Register = () => {
 
         const user = {
             username: e.target.username.value,
-            password: e.target.password.value,
+            password: e.target.password.value
         }
-        if (!email === null) user.email = e.target.email.value
+        if (!e.target.email.value === "") user.email = e.target.email.value
 
         try {
             const res = await api.registerUser(user)
@@ -30,7 +31,7 @@ const Register = () => {
             navigate("/")
         } catch (error) {
             console.error(error)
-            setError(error.response.data.error) 
+            setError(error.response.data.error)
         }
     }
 

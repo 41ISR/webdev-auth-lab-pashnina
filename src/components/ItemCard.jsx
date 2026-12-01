@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 const ItemCard = ({ imageUrl, id }) => {
     return (
         <Link to={`/item/${id}`}>
