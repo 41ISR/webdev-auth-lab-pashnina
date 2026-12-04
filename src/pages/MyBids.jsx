@@ -1,5 +1,14 @@
+import { useState } from 'react'
+import { useEffect } from 'react'
+import { api } from "../api/api"
 
 const MyBids = () => {
+const [bids, setBids] = useState([])
+
+useEffect(()=> {
+    
+})
+
     return (
         <div className="container">
 

@@ -5,13 +5,16 @@ import { useParams } from 'react-router'
 import { useState } from 'react'
 import { useEffect } from 'react'
 import { api } from "../api/api"
+import { useUserStore } from "../store/useUserStore"
+import { getErrorMessage } from "../utils/getErrorMessage"
 
 const ItemDetail = () => {
 const { id } = useParams()
+const session = useUserStore(state => state.session)
 const [item, setItem] = useState(null)
 const [isLoading, setIsLoading] = useState(true)
 const [error, setError] = useState(null)
-const bids = []
+const [bids, setBids] = useState([])
 
 const handleBid = async (e) => {
     e.preventDefault()
@@ -30,12 +33,12 @@ const handleBid = async (e) => {
     }
 }
 
-const loadBids = () => {
+const loadBids = async () => {
     try {
-        res = api.getItemBids()
-        bids = res
+        res = await api.getItemBids(id)
+        setBids(res)
     } catch (error) {
-        console.error(error)
+        setError(getErrorMessage(error))
     }
     
 }
@@ -48,7 +51,7 @@ useEffect(() => {
         .finally(() => setIsLoading(false))
 }, [id])
 if (isLoading) return <div className="container">Загрузка...</div>
-    return (
+    if (item) return (
         <div className="container">
             <Link to={'/'}>← Вернуться к списку товаров</Link>
 
@@ -86,7 +89,7 @@ if (isLoading) return <div className="container">Загрузка...</div>
                             <div className="starting-price">Начальная цена:</div>
                             <div className="current-price">{item.price}</div>
                             <div className="highest-bid">
-                                Текущая ставка: {highestBid ?? "Ставок нет"}
+                                Текущая ставка: {bids.highestBid ?? "Ставок нет"}
                             </div>
 
                         {error && <div className="alert alert-error active">{error}</div>}
@@ -97,7 +100,7 @@ if (isLoading) return <div className="container">Загрузка...</div>
                                     name="bidInput"
                                     className="bid-input"
                                     placeholder="Введите вашу ставку (мин. стоимость + 1 рубль ₽)"
-                                    min={highestBid ?? price}
+                                    min={bids.highestBid ?? item.price}
                                     step="100"
                                 />
                                 <Button type="submit" className="btn-bid">
@@ -115,17 +118,20 @@ if (isLoading) return <div className="container">Загрузка...</div>
                     </div>
 
                     <div className="bids-list">
-                        <div className="bid-item highest-bid-item">
+                        {bids.map(el => (
+
+                            <div className="bid-item highest-bid-item">
                             <div className="bid-user">
-                                <div className="bid-avatar">{username.slice(0, 2).toUpperCase()}</div>
+                                <div className="bid-avatar">{el.username.slice(0, 2).toUpperCase()}</div>
                                 <div className="bid-details">
-                                    <span className="bid-username">{username}</span>
-                                    <span className="bid-time">{bids.date}</span>
+                                    <span className="bid-username">{el.username}</span>
+                                    <span className="bid-time">{el.createdAt}</span>
                                 </div>
                                 <span className="highest-badge">🏆 Лидирует</span>
                             </div>
-                            <div className="bid-amount">{bids.amount}₽</div>
+                            <div className="bid-amount">{el.price}₽</div>
                         </div>
+                        ))}
 
                     </div>
                 </div>
