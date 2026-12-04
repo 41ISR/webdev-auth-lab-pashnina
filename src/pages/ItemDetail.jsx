@@ -31,8 +31,13 @@ const handleBid = async (e) => {
 }
 
 const loadBids = () => {
-    res = api.getItemBids()
-    bids = res
+    try {
+        res = api.getItemBids()
+        bids = res
+    } catch (error) {
+        console.error(error)
+    }
+    
 }
 
 useEffect(() => {
@@ -81,7 +86,7 @@ if (isLoading) return <div className="container">Загрузка...</div>
                             <div className="starting-price">Начальная цена:</div>
                             <div className="current-price">{item.price}</div>
                             <div className="highest-bid">
-                                Текущая ставка: Ставка
+                                Текущая ставка: {highestBid ?? "Ставок нет"}
                             </div>
 
                         {error && <div className="alert alert-error active">{error}</div>}
@@ -92,7 +97,7 @@ if (isLoading) return <div className="container">Загрузка...</div>
                                     name="bidInput"
                                     className="bid-input"
                                     placeholder="Введите вашу ставку (мин. стоимость + 1 рубль ₽)"
-                                    min={0}
+                                    min={highestBid ?? price}
                                     step="100"
                                 />
                                 <Button type="submit" className="btn-bid">
@@ -106,65 +111,22 @@ if (isLoading) return <div className="container">Загрузка...</div>
                 <div className="bids-section">
                     <div className="bids-header">
                         <h2 className="bids-title">История ставок</h2>
-                        <span className="bids-count">5</span>
+                        <span className="bids-count">{bids.length}</span>
                     </div>
 
                     <div className="bids-list">
                         <div className="bid-item highest-bid-item">
                             <div className="bid-user">
-                                <div className="bid-avatar">BB</div>
+                                <div className="bid-avatar">{username.slice(0, 2).toUpperCase()}</div>
                                 <div className="bid-details">
-                                    <span className="bid-username">buyer_best</span>
-                                    <span className="bid-time">2 часа назад</span>
+                                    <span className="bid-username">{username}</span>
+                                    <span className="bid-time">{bids.date}</span>
                                 </div>
                                 <span className="highest-badge">🏆 Лидирует</span>
                             </div>
-                            <div className="bid-amount">70 000 ₽</div>
+                            <div className="bid-amount">{bids.amount}₽</div>
                         </div>
 
-                        <div className="bid-item">
-                            <div className="bid-user">
-                                <div className="bid-avatar">JD</div>
-                                <div className="bid-details">
-                                    <span className="bid-username">john_doe</span>
-                                    <span className="bid-time">5 часов назад</span>
-                                </div>
-                            </div>
-                            <div className="bid-amount">68 000 ₽</div>
-                        </div>
-
-                        <div className="bid-item">
-                            <div className="bid-user">
-                                <div className="bid-avatar">AL</div>
-                                <div className="bid-details">
-                                    <span className="bid-username">alice_tech</span>
-                                    <span className="bid-time">1 день назад</span>
-                                </div>
-                            </div>
-                            <div className="bid-amount">67 000 ₽</div>
-                        </div>
-
-                        <div className="bid-item">
-                            <div className="bid-user">
-                                <div className="bid-avatar">MK</div>
-                                <div className="bid-details">
-                                    <span className="bid-username">mike_k</span>
-                                    <span className="bid-time">1 день назад</span>
-                                </div>
-                            </div>
-                            <div className="bid-amount">66 000 ₽</div>
-                        </div>
-
-                        <div className="bid-item">
-                            <div className="bid-user">
-                                <div className="bid-avatar">ST</div>
-                                <div className="bid-details">
-                                    <span className="bid-username">sarah_tech</span>
-                                    <span className="bid-time">2 дня назад</span>
-                                </div>
-                            </div>
-                            <div className="bid-amount">65 500 ₽</div>
-                        </div>
                     </div>
                 </div>
             </div>
