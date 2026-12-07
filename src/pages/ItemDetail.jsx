@@ -16,6 +16,16 @@ const [isLoading, setIsLoading] = useState(true)
 const [error, setError] = useState(null)
 const [bids, setBids] = useState([])
 
+const loadBids = async () => {
+    try {
+        res = await api.getItemBids(id)
+        setBids(res)
+    } catch (err) {
+        setError(getErrorMessage(err))
+    }
+    
+}
+
 const handleBid = async (e) => {
     e.preventDefault()
     setError('')
@@ -33,14 +43,13 @@ const handleBid = async (e) => {
     }
 }
 
-const loadBids = async () => {
+const handleDelete = async (id) =>{
     try {
-        res = await api.getItemBids(id)
-        setBids(res)
-    } catch (error) {
-        setError(getErrorMessage(error))
+        await api.deleteItems(id)
+        await loadBids()
+    } catch (err) {
+        setError(getErrorMessage(err))
     }
-    
 }
 
 useEffect(() => {
@@ -92,7 +101,14 @@ if (isLoading) return <div className="container">Загрузка...</div>
                                 Текущая ставка: {bids.highestBid ?? "Ставок нет"}
                             </div>
 
-                        {error && <div className="alert alert-error active">{error}</div>}
+                        { session?.user?.id === item.userId && 
+                                <button onClick={handleDelete} className="action-button delete">
+                                <span>❌</span>
+                                <span>Удалить</span>
+                                </button>
+                            }
+
+                        {error && <div className="alert alert-error active">{getErrorMessage()}</div>}
 
                             <form className="bid-form" onSubmit={handleBid}>
                                 <Input
@@ -118,9 +134,8 @@ if (isLoading) return <div className="container">Загрузка...</div>
                     </div>
 
                     <div className="bids-list">
-                        {bids.map(el => (
-
-                            <div className="bid-item highest-bid-item">
+                        {bids.map(el => (              
+                        <div className="bid-item highest-bid-item">
                             <div className="bid-user">
                                 <div className="bid-avatar">{el.username.slice(0, 2).toUpperCase()}</div>
                                 <div className="bid-details">

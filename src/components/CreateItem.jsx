@@ -3,6 +3,7 @@ import Input from './Input'
 import { useState } from 'react'
 import { useItemStore } from '../store/useItemStore'
 import { api } from '../api/api'
+import { getErrorMessage } from '../utils/getErrorMessage'
 
 const CreateItem = () => {
     const [error, setError] = useState(null)
@@ -18,11 +19,12 @@ const CreateItem = () => {
                     description: e.target.description.value,
                     price: e.target.price.value
                 }
-        if (!imageUrl === null) item.imageUrl = e.target.imageUrl.value
+        if (!e.target.imageUrl.value === "") item.imageUrl = e.target.imageUrl.value
         
         try {
             await api.sendItem(item)
             await getItems()
+            navigate("/")
         } catch (error) {
             getErrorMessage(error)
         }

@@ -16,8 +16,13 @@ const session = useUserStore (state => state.session)
                         <li>
                             <Link to={'/'}>Домой</Link>
                         </li>
-                        {session ? (
-                             <>
+                        {!session ? (
+                          < li>
+                            <Link to={'/login'}>Войти</Link>
+                        </li>
+                        ) :
+                        (
+                              <>
                             <li>
                                 <Link to={'/create-item'}>Создать товар</Link>
                             </li>
@@ -25,10 +30,6 @@ const session = useUserStore (state => state.session)
                                 <Link to={'/logout'}>Выйти</Link>
                             </li>
                         </>
-                        ) :
-                        (<li>
-                            <Link to={'/login'}>Войти</Link>
-                        </li>
                            )}
                     </ul>
                 </nav>

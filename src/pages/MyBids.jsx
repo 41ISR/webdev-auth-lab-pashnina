@@ -4,9 +4,15 @@ import { api } from "../api/api"
 
 const MyBids = () => {
 const [bids, setBids] = useState([])
+const winningCount = bids.filter((bid) => bid.id).length
+const totalAmount = bids.reduce((sum, bid) => bids, 0)
 
 useEffect(()=> {
-    
+    try {
+        api.getMyBids()
+    } catch (error) {
+        console.error(error)
+    }
 })
 
     return (
