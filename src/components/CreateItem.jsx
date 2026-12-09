@@ -19,14 +19,14 @@ const CreateItem = () => {
                     description: e.target.description.value,
                     price: e.target.price.value
                 }
-        if (!e.target.imageUrl.value === "") item.imageUrl = e.target.imageUrl.value
+        if (e.target.imageUrl.value !== "") item.imageUrl = e.target.imageUrl.value
         
         try {
             await api.sendItem(item)
             await getItems()
             navigate("/")
         } catch (error) {
-            getErrorMessage(error)
+            setError(getErrorMessage(error))
         }
     }
 

@@ -27,7 +27,7 @@ const Register = () => {
 
         try {
             const res = await api.registerUser(user)
-            setSession(res.data)
+            setSession(res)
             navigate("/")
         } catch (error) {
             console.error(error)

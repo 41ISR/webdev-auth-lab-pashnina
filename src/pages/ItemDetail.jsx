@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import Input from '../components/Input'
 import Button from '../components/Button'
-import { useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { useState } from 'react'
 import { useEffect } from 'react'
 import { api } from "../api/api"
@@ -10,6 +10,7 @@ import { getErrorMessage } from "../utils/getErrorMessage"
 
 const ItemDetail = () => {
 const { id } = useParams()
+const navigate = useNavigate()
 const session = useUserStore(state => state.session)
 const [item, setItem] = useState(null)
 const [isLoading, setIsLoading] = useState(true)
@@ -18,10 +19,10 @@ const [bids, setBids] = useState([])
 
 const loadBids = async () => {
     try {
-        res = await api.getItemBids(id)
+        const res = await api.getItemBids(id)
         setBids(res)
     } catch (err) {
-        setError(getErrorMessage(err))
+        console.error(err)
     }
     
 }
@@ -34,19 +35,20 @@ const handleBid = async (e) => {
     const amount = Number(form.bidInput.value)
 
     try {
-        await api.getItem({ id, amount })
+        await api.createBid({ id, amount })
         form.reset()
         setItem()
-        loadBids()
+        await loadBids()
     } catch (err) {
         setError(getErrorMessage(err))
     }
 }
 
-const handleDelete = async (id) =>{
+const handleDelete = async () =>{
     try {
         await api.deleteItems(id)
         await loadBids()
+        navigate('/')
     } catch (err) {
         setError(getErrorMessage(err))
     }
@@ -59,7 +61,11 @@ useEffect(() => {
         .catch((err) => setError(getErrorMessage(err)))
         .finally(() => setIsLoading(false))
 }, [id])
+
 if (isLoading) return <div className="container">Загрузка...</div>
+
+const highestBid = bids.length > 0 ? bids[0].amount : null
+
     if (item) return (
         <div className="container">
             <Link to={'/'}>← Вернуться к списку товаров</Link>
@@ -98,17 +104,19 @@ if (isLoading) return <div className="container">Загрузка...</div>
                             <div className="starting-price">Начальная цена:</div>
                             <div className="current-price">{item.price}</div>
                             <div className="highest-bid">
-                                Текущая ставка: {bids.highestBid ?? "Ставок нет"}
+                                Текущая ставка: {highestBid !== null ? `${highestBid} ₽` : "Ставок нет"}
                             </div>
 
                         { session?.user?.id === item.userId && 
+                                (<>
                                 <button onClick={handleDelete} className="action-button delete">
                                 <span>❌</span>
                                 <span>Удалить</span>
                                 </button>
+                                </>)
                             }
 
-                        {error && <div className="alert alert-error active">{getErrorMessage()}</div>}
+                        {error && <div className="alert alert-error active">{error}</div>}
 
                             <form className="bid-form" onSubmit={handleBid}>
                                 <Input
@@ -116,7 +124,7 @@ if (isLoading) return <div className="container">Загрузка...</div>
                                     name="bidInput"
                                     className="bid-input"
                                     placeholder="Введите вашу ставку (мин. стоимость + 1 рубль ₽)"
-                                    min={bids.highestBid ?? item.price}
+                                    min={highestBid ?? item.price + 1}
                                     step="100"
                                 />
                                 <Button type="submit" className="btn-bid">
@@ -134,17 +142,17 @@ if (isLoading) return <div className="container">Загрузка...</div>
                     </div>
 
                     <div className="bids-list">
-                        {bids.map(el => (              
+                        {bids.map((el, index) => (              
                         <div className="bid-item highest-bid-item">
-                            <div className="bid-user">
+                            <div key={el.id || index} className={`bid-item ${index === 0 ? 'highest-bid-item' : ''}`}>
                                 <div className="bid-avatar">{el.username.slice(0, 2).toUpperCase()}</div>
                                 <div className="bid-details">
                                     <span className="bid-username">{el.username}</span>
                                     <span className="bid-time">{el.createdAt}</span>
                                 </div>
-                                <span className="highest-badge">🏆 Лидирует</span>
+                                {index === 0 && <span className="highest-badge">🏆 Лидирует</span>}
                             </div>
-                            <div className="bid-amount">{el.price}₽</div>
+                            <div className="bid-amount">{el.amount}₽</div>
                         </div>
                         ))}
 

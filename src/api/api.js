@@ -50,12 +50,12 @@ const getItemBids = async (id) => {
 }
 
 const getMyBids = async () => {
-    const res = await apiInstance.interceptors.request.get("/bids/my")
+    const res = await apiInstance.get("/bids/my")
     return res.data
 }
 
 const sendItem = async (item) =>{
-    const res = await apiInstance.post(`/items/item`)
+    const res = await apiInstance.post(`/items`, item)
     return res.data
 }
 
@@ -65,7 +65,7 @@ const deleteItems = async (id) => {
 }
 
 const createBid = async ({ id, amount }) => {
-    const res = await apiInstance.delete(`/items/${id}/bids`, { amount })
+    const res = await apiInstance.post(`/items/${id}/bids`, { amount })
     return res.data
 }
 

@@ -6,20 +6,20 @@ import { useState } from 'react'
 
 const ItemsList = () => {
     const {items, getItems} = useItemStore()
-    const [stats, getStats] = useState(null)
+    const [stats, setStats] = useState(null)
 
     useEffect(()=> {
         getItems()
         const load = async () => {
             try {
             const res = await api.getStats()
-            const stats = res.data
+            setStats(res)
         } catch (error) {
             console.error(error)
         }
         }
         load()
-    },[])
+    },[getItems])
 
     return (
         <div className="container">
@@ -44,11 +44,11 @@ const ItemsList = () => {
                     <span className="stat-label">Средняя цена</span>
                 </div>
             </div>
-
-            {items.map((item) => 
-                (<div className="items-grid" key={item.id}>
-                    <ItemCard {...item}/>
-            </div>))}
+            <div className="items-grid" >
+                {items.map((item) => 
+                    (<ItemCard key={item.id} {...item}/>)
+                )}
+            </div>
         </div>
     )
 }

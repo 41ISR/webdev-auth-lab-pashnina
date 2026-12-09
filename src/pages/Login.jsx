@@ -21,7 +21,7 @@ const Login = () => {
     
                 try {
                     const res = await api.signinUser(user)
-                    setSession(res.data)
+                    setSession(res)
                     navigate("/")
                 } catch (error) {
                     console.error(error)
